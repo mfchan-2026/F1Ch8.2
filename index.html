@@ -22,6 +22,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     body {
@@ -30,7 +31,7 @@
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 20px 20px;
       color: var(--ink);
-      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       overflow-x: hidden;
     }
@@ -47,7 +48,7 @@
     .svg-halo-sm {
       paint-order: stroke;
       stroke: #ffffff;
-      stroke-width: 3.8px;
+      stroke-width: 4px;
       stroke-linejoin: round;
     }
 
@@ -73,16 +74,19 @@
       animation: shakeBox 0.28s ease-in-out;
     }
 
-    /* Tactile 3x5 keypad buttons */
+    /* Zero-latency tactile 3x5 keypad buttons */
     .key-btn {
       user-select: none;
-      transition: transform 0.06s ease, background-color 0.12s ease, box-shadow 0.12s ease;
-      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.25);
+      touch-action: manipulation;
+      transition: transform 0.05s ease, background-color 0.08s ease, box-shadow 0.05s ease;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.35);
     }
 
-    .key-btn:active {
-      transform: translateY(2px);
+    .key-btn:active,
+    .key-btn.key-pressed {
+      transform: translateY(2px) scale(0.97);
       box-shadow: 0 0 0 rgba(15, 23, 42, 0.25);
+      filter: brightness(0.92);
     }
 
     /* Interactive polygon edge highlight */
@@ -107,41 +111,46 @@
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.96); opacity: 0; }
+      0% { transform: scale(0.97); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
     .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-[100dvh]">
 
-  <!-- TOP NAVIGATION BAR (MINIMALIST: ICON + MAIN TITLE ONLY + HOME + LANG) -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2.5 shadow-sm">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <!-- Left: Icon Badge + Main Title ONLY (No Subtitles) -->
+  <!-- TOP NAVIGATION BAR (MINIMALIST: ICON + MAIN TITLE ONLY + SCORE + HOME + LANG) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2 shadow-sm shrink-0">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <!-- Left: Icon Badge + Main Title ONLY (Strictly NO Subtitles or Section Tags) -->
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white font-black text-sm flex items-center justify-center shadow-sm shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-sm shrink-0">
           AB
         </div>
         <h1 class="font-black text-base sm:text-lg text-slate-900 leading-tight" data-i18n="appTitle">兩點之間的距離</h1>
       </div>
 
-      <!-- Right: Live Score Pill, Home Button, Bilingual Toggle -->
+      <!-- Right: Total/Live Score Pill, Home Button, Bilingual Toggle -->
       <div class="flex items-center gap-2">
+        <div id="overall-score-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm">
+          <span>⭐</span>
+          <span id="overall-score-text">0 / 4000</span>
+        </div>
+
         <div id="live-score-pill" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs sm:text-sm">
           <span>🏆</span>
           <span id="live-score-text">0 / 1000</span>
         </div>
 
-        <button id="btn-home" onclick="goHome()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 transition">
+        <button id="btn-home" onclick="goHome()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 transition">
           <span>🏠</span>
           <span data-i18n="homeBtn">首頁</span>
         </button>
 
-        <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+        <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
           <span id="lang-btn-label">English</span>
         </button>
       </div>
@@ -149,37 +158,37 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-center">
 
     <!-- ==================== SCREEN 1: HOME MENU ==================== -->
-    <section id="screen-home" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-8 animate-pop">
+    <section id="screen-home" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-7 max-w-4xl mx-auto w-full animate-pop">
       <!-- HERO SECTION: ONLY MAIN TITLE (NO TAGS, NO SUB-HEADERS) -->
-      <div class="text-center max-w-2xl mx-auto mb-6">
+      <div class="text-center max-w-2xl mx-auto mb-5">
         <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight" data-i18n="appTitle">兩點之間的距離</h2>
       </div>
 
-      <!-- SCORING RULES CARD -->
-      <div class="max-w-2xl mx-auto mb-6 p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-200 shadow-sm">
-        <div class="font-black text-sm sm:text-base text-amber-900 flex items-center gap-2 mb-3">
+      <!-- COMPACT SCORING RULES CARD -->
+      <div class="max-w-3xl mx-auto mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-200 shadow-sm">
+        <div class="font-black text-sm sm:text-base text-amber-900 flex items-center gap-2 mb-2.5">
           <span>📋</span>
           <span data-i18n="scoringTitle">計分方法</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
-          <div class="p-3 rounded-xl bg-white border border-emerald-200 flex items-center gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
+          <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-center gap-2.5">
             <span class="text-xl">🌟</span>
             <div>
               <div class="font-black text-emerald-700" data-i18n="ruleDirectPts">+100 分</div>
               <div class="text-slate-600 font-semibold text-xs" data-i18n="ruleDirectDesc">不用提示直接答對</div>
             </div>
           </div>
-          <div class="p-3 rounded-xl bg-white border border-sky-200 flex items-center gap-2.5">
+          <div class="p-2.5 rounded-xl bg-white border border-sky-200 flex items-center gap-2.5">
             <span class="text-xl">💡</span>
             <div>
               <div class="font-black text-sky-700" data-i18n="ruleHintPts">+50 分</div>
               <div class="text-slate-600 font-semibold text-xs" data-i18n="ruleHintDesc">使用提示後答對</div>
             </div>
           </div>
-          <div class="p-3 rounded-xl bg-white border border-rose-200 flex items-center gap-2.5">
+          <div class="p-2.5 rounded-xl bg-white border border-rose-200 flex items-center gap-2.5">
             <span class="text-xl">📖</span>
             <div>
               <div class="font-black text-rose-700" data-i18n="ruleWrongPts">0 分</div>
@@ -190,142 +199,167 @@
       </div>
 
       <!-- 4 LEVEL CARDS GRID (10 QUESTIONS EACH = 1,000 PTS PER LEVEL) -->
-      <div id="level-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="level-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
     </section>
 
-    <!-- ==================== SCREEN 2: QUESTION LAB ==================== -->
-    <section id="screen-play" class="hidden flex flex-col gap-4">
+    <!-- ==================== SCREEN 2: SIDE-BY-SIDE SPLIT-SCREEN GAMEPLAY ==================== -->
+    <section id="screen-play" class="hidden w-full">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
 
-      <!-- Level & Progress Header Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span id="play-level-badge" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-black text-xs sm:text-sm">Level 1</span>
-          <span id="play-q-counter" class="font-extrabold text-sm text-slate-800">第 1 / 10 題</span>
-        </div>
+        <!-- LEFT COLUMN (6 cols on md+): Progress, Question Prompt, Input Boxes & Feedback -->
+        <div class="md:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-lg p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div>
+            <!-- Level & Progress Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span id="play-level-badge" class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800 font-black text-xs sm:text-sm">Level 1</span>
+                <span id="play-q-counter" class="font-extrabold text-xs sm:text-sm text-slate-800">第 1 / 10 題</span>
+              </div>
 
-        <!-- 10 Progress Dots -->
-        <div id="play-progress-dots" class="flex items-center gap-1.5 flex-wrap"></div>
-
-        <!-- Hint Button (50-pt tier) -->
-        <button id="btn-show-hint" onclick="activateHint()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm transition">
-          <span>💡</span>
-          <span data-i18n="hintBtn">顯示提示 (+50分)</span>
-        </button>
-      </div>
-
-      <!-- Main Question Card -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-7">
-        <!-- Category Tag & Point Value -->
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span id="q-category-tag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">
-            直線方向判定
-          </span>
-          <span id="q-points-tag" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs">
-            答對可得 100 分
-          </span>
-        </div>
-
-        <!-- Question Text -->
-        <div id="q-prompt-box" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed mb-1.5"></div>
-        <div id="q-sub-prompt" class="text-xs sm:text-sm text-slate-500 font-medium"></div>
-
-        <!-- THINK-FIRST PLACEHOLDER CARD (Visible before Hint/Answer on Levels 1-3 & Level 4 Algebra) -->
-        <div id="think-first-card" class="mt-4 p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">🧠</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-800" data-i18n="thinkFirstTitle">先憑坐標數字思考</div>
-              <div class="text-xs text-slate-500" data-i18n="thinkFirstSub">若需要坐標平面輔助，可點擊右上角「顯示提示」展開圖解</div>
+              <!-- 10 Progress Dots -->
+              <div id="play-progress-dots" class="flex items-center gap-1 flex-wrap"></div>
             </div>
+
+            <!-- Category Tag & Point Value + Hint Button -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5">
+                <span id="q-category-tag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">
+                  直線方向判定
+                </span>
+                <span id="q-points-tag" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs">
+                  +100 分
+                </span>
+              </div>
+
+              <button id="btn-show-hint-left" onclick="activateHint()" class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs transition">
+                <span>💡</span>
+                <span data-i18n="hintBtn">顯示提示 (+50分)</span>
+              </button>
+            </div>
+
+            <!-- Question Text -->
+            <div id="q-prompt-box" class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed mb-1"></div>
+            <div id="q-sub-prompt" class="text-xs text-slate-500 font-medium"></div>
+
+            <!-- LEVEL 1 OPTIONS CONTAINER (CLEAN TEXT LABELS & ARROWS ONLY — NO FORMULA HINTS) -->
+            <div id="l1-options-container" class="hidden flex flex-col gap-2.5 mt-4">
+              <button onclick="submitL1Option('horizontal')" id="opt-horizontal" class="w-full p-3.5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 flex items-center justify-between text-left transition">
+                <span class="font-extrabold text-sm sm:text-base text-slate-900" data-i18n="optHoriz">水平線 (Horizontal line)</span>
+                <span class="text-sky-600 font-black text-xl">↔</span>
+              </button>
+
+              <button onclick="submitL1Option('vertical')" id="opt-vertical" class="w-full p-3.5 rounded-2xl bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 flex items-center justify-between text-left transition">
+                <span class="font-extrabold text-sm sm:text-base text-slate-900" data-i18n="optVert">鉛垂線 (Vertical line)</span>
+                <span class="text-rose-600 font-black text-xl">↕</span>
+              </button>
+
+              <button onclick="submitL1Option('neither')" id="opt-neither" class="w-full p-3.5 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 flex items-center justify-between text-left transition">
+                <span class="font-extrabold text-sm sm:text-base text-slate-900" data-i18n="optNeither">斜線 / 兩者皆非 (Oblique / Neither)</span>
+                <span class="text-amber-600 font-black text-xl">↗</span>
+              </button>
+            </div>
+
+            <!-- LEVEL 2, 3, 4 ANSWER INPUT BOXES (Supports single box, dual box, or D = ( [ x ] , [ y ] )) -->
+            <div id="numeric-input-boxes-wrapper" class="hidden mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div id="input-boxes-row" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- DIAGNOSTIC FEEDBACK & STEP-BY-STEP FORMULA BOX -->
+          <div id="feedback-panel" class="hidden rounded-2xl p-3.5 border-2 animate-pop">
+            <div class="flex items-start gap-2">
+              <span id="fb-icon" class="text-lg mt-0.5">💡</span>
+              <div class="flex-1 min-w-0">
+                <div id="fb-heading" class="font-black text-sm sm:text-base mb-1"></div>
+                <div id="fb-diagnostic" class="text-xs sm:text-sm leading-relaxed mb-1.5"></div>
+                <div id="fb-steps" class="hidden p-2.5 rounded-xl bg-white/95 border border-slate-200 font-mono text-xs text-slate-800 space-y-1"></div>
+              </div>
+            </div>
+            <div id="fb-actions" class="mt-2.5 flex flex-wrap gap-2 justify-end"></div>
           </div>
         </div>
 
-        <!-- HIGH-CLARITY ZERO-CLIPPING SVG COORDINATE PLANE -->
-        <div id="svg-wrapper" class="hidden mt-4 animate-pop">
-          <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span id="svg-banner-title" class="text-xs font-extrabold text-sky-700 flex items-center gap-1.5">
-                📍 坐標平面圖解
-              </span>
-              <span id="svg-scale-note" class="text-[11px] font-bold text-slate-500">1 格 = 1 單位</span>
+        <!-- RIGHT COLUMN (6 cols on md+): Dynamic Visual Diagram + Zero-Latency 3x5 Touch Keypad -->
+        <div class="md:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-lg p-4 sm:p-5 flex flex-col justify-between gap-3">
+
+          <!-- TOP RIGHT: THINK-FIRST BANNER OR ZERO-CLIPPING SVG COORDINATE PLANE -->
+          <div id="right-visual-area" class="flex-1 flex flex-col justify-center">
+
+            <!-- Compact Think-First Banner (Shown before Hint/Answer on Levels 2,3 & L4 Algebra; Full Card on Level 1) -->
+            <div id="think-first-card" class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🧠</span>
+                <div>
+                  <div class="font-extrabold text-xs sm:text-sm text-slate-800" data-i18n="thinkFirstTitle">先憑坐標數字思考</div>
+                  <div class="text-[11px] sm:text-xs text-slate-500" data-i18n="thinkFirstSub">需要坐標平面輔助時，可點擊「顯示提示」展開圖解</div>
+                </div>
+              </div>
+              <button onclick="activateHint()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs transition">
+                <span>💡 </span><span data-i18n="shortHintBtn">提示</span>
+              </button>
             </div>
-            <div id="svg-stage" class="w-full max-w-[480px] mx-auto bg-white rounded-xl border border-slate-300 p-1.5 sm:p-2 shadow-inner overflow-visible"></div>
-            <div id="poly-inspect-note" class="hidden mt-2 text-center text-xs font-bold text-sky-700"></div>
+
+            <!-- High-Clarity Zero-Clipping SVG Coordinate Plane -->
+            <div id="svg-wrapper" class="hidden animate-pop">
+              <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span id="svg-banner-title" class="text-xs font-extrabold text-sky-700 flex items-center gap-1">
+                    📍 坐標平面圖解
+                  </span>
+                  <span id="svg-scale-note" class="text-[11px] font-bold text-slate-500">1 格 = 1 單位</span>
+                </div>
+                <!-- Dynamic max-width adjusts automatically: compact (~255px) when keypad is open below, full (~440px) when keypad hides after answering or on Level 1 -->
+                <div id="svg-stage" class="w-full max-w-[260px] mx-auto bg-white rounded-xl border border-slate-300 p-1 shadow-inner overflow-visible transition-all duration-200"></div>
+                <div id="poly-inspect-note" class="hidden mt-1.5 text-center text-[11px] font-bold text-sky-700"></div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- LEVEL 1 OPTIONS CONTAINER (CLEAN TEXT LABELS & ARROWS ONLY — NO FORMULA HINTS) -->
-        <div id="l1-options-container" class="hidden flex flex-col gap-3 mt-5">
-          <button onclick="submitL1Option('horizontal')" id="opt-horizontal" class="w-full p-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 flex items-center justify-between text-left transition">
-            <span class="font-extrabold text-base sm:text-lg text-slate-900" data-i18n="optHoriz">水平線 (Horizontal line)</span>
-            <span class="text-sky-600 font-black text-xl">↔</span>
-          </button>
-
-          <button onclick="submitL1Option('vertical')" id="opt-vertical" class="w-full p-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 flex items-center justify-between text-left transition">
-            <span class="font-extrabold text-base sm:text-lg text-slate-900" data-i18n="optVert">鉛垂線 (Vertical line)</span>
-            <span class="text-rose-600 font-black text-xl">↕</span>
-          </button>
-
-          <button onclick="submitL1Option('neither')" id="opt-neither" class="w-full p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 flex items-center justify-between text-left transition">
-            <span class="font-extrabold text-base sm:text-lg text-slate-900" data-i18n="optNeither">斜線 / 兩者皆非 (Oblique / Neither)</span>
-            <span class="text-amber-600 font-black text-xl">↗</span>
-          </button>
-        </div>
-
-        <!-- LEVEL 2, 3, 4 INPUT BOXES + EXACT 3x5 TOUCH KEYPAD -->
-        <div id="numeric-input-section" class="hidden mt-5">
-          <!-- Input Boxes Row (Supports 1 box, 2 boxes, or D = ( [ x ] , [ y ] ) layout) -->
-          <div id="input-boxes-row" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-4"></div>
-
-          <!-- Custom 3x5 Touch Keypad Container (NO duplicate submit bar underneath) -->
-          <div id="keypad-container" class="max-w-sm mx-auto bg-slate-900 p-2.5 rounded-2xl shadow-md">
+          <!-- BOTTOM RIGHT: ZERO-LATENCY 3x5 TOUCH KEYPAD (Automatically hides on Level 1 or after submission!) -->
+          <div id="keypad-container" class="hidden w-full max-w-md mx-auto bg-slate-900 p-2 sm:p-2.5 rounded-2xl shadow-md shrink-0">
             <!-- Top Context Auxiliary Row (Only for Level 4 algebraic expression questions) -->
-            <div id="keypad-aux-row" class="hidden grid grid-cols-4 gap-2 mb-2"></div>
+            <div id="keypad-aux-row" class="hidden grid grid-cols-4 gap-1.5 mb-1.5"></div>
 
             <!-- Strict 3x5 Main Keypad Grid -->
-            <div id="keypad-main-grid" class="grid grid-cols-3 gap-2"></div>
-          </div>
-        </div>
-
-        <!-- DIAGNOSTIC FEEDBACK & STEP-BY-STEP FORMULA BOX -->
-        <div id="feedback-panel" class="hidden mt-5 rounded-2xl p-4 border-2 animate-pop">
-          <div class="flex items-start gap-2.5">
-            <span id="fb-icon" class="text-xl mt-0.5">💡</span>
-            <div class="flex-1">
-              <div id="fb-heading" class="font-black text-base mb-1"></div>
-              <div id="fb-diagnostic" class="text-sm leading-relaxed mb-2"></div>
-              <div id="fb-steps" class="hidden p-3 rounded-xl bg-white/95 border border-slate-200 font-mono text-xs sm:text-sm text-slate-800 space-y-1"></div>
-            </div>
+            <div id="keypad-main-grid" class="grid grid-cols-3 gap-1.5"></div>
           </div>
 
-          <div id="fb-actions" class="mt-3 flex flex-wrap gap-2 justify-end"></div>
         </div>
 
       </div>
     </section>
 
-    <!-- ==================== SCREEN 3: END-OF-LEVEL SUMMARY ==================== -->
-    <section id="screen-summary" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 max-w-2xl mx-auto w-full animate-pop">
-      <div class="text-center mb-6">
+    <!-- ==================== SCREEN 3: END-OF-LEVEL SUMMARY + MISTAKE REVIEW ==================== -->
+    <section id="screen-summary" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-7 max-w-2xl mx-auto w-full animate-pop">
+      <div class="text-center mb-5">
         <div id="sum-stars" class="text-4xl sm:text-5xl mb-2 tracking-widest">⭐⭐⭐</div>
         <h2 id="sum-title" class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">關卡完成！</h2>
         <p id="sum-subtitle" class="text-sm text-slate-500 font-medium"></p>
       </div>
 
       <!-- Score & Accuracy Cards -->
-      <div class="grid grid-cols-2 gap-3 mb-6">
-        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center">
-          <div class="text-xs font-extrabold text-sky-700 mb-1" data-i18n="sumScoreLbl">總得分</div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+          <div class="text-xs font-extrabold text-sky-700 mb-1" data-i18n="sumScoreLbl">關卡得分</div>
           <div id="sum-score-val" class="text-2xl sm:text-3xl font-black text-sky-900">1000 / 1000</div>
         </div>
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
           <div class="text-xs font-extrabold text-emerald-700 mb-1" data-i18n="sumAccLbl">答對題數</div>
           <div id="sum-acc-val" class="text-2xl sm:text-3xl font-black text-emerald-900">10 / 10</div>
         </div>
       </div>
 
-      <!-- Summary Action Buttons -->
-      <div id="sum-buttons" class="flex flex-col sm:flex-row gap-3"></div>
+      <!-- 10-Question Status Strip (✓ +100 green, 💡 +50 amber, ✗ 0 red) -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-5">
+        <div class="text-xs font-extrabold text-slate-700 mb-2 flex items-center justify-between">
+          <span data-i18n="sumBreakdownLbl">各題作答紀錄</span>
+          <span class="text-[11px] text-slate-500 font-semibold" data-i18n="sumLegend">✓ 100分  •  💡 50分  •  ✗ 0分</span>
+        </div>
+        <div id="sum-status-strip" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+      </div>
+
+      <!-- Summary Action Buttons (Includes Mistake Review, Next Level, Replay, Home) -->
+      <div id="sum-buttons" class="flex flex-col sm:flex-row flex-wrap gap-2.5"></div>
     </section>
 
   </main>
@@ -334,7 +368,8 @@
     /**
      * ============================================================================
      * DISTANCE BETWEEN TWO POINTS (兩點之間的距離)
-     * 4 Levels × 10 Questions = 40 Questions (1,000 pts max per level)
+     * Side-by-Side Tablet Split-Screen Layout (Zero-Scroll Ergonomics)
+     * 4 Levels × 10 Questions = 40 Questions (1,000 pts max per level, 4,000 total)
      * Direct Correct: +100 pts | Hint Used Correct: +50 pts | Incorrect: 0 pts
      * ============================================================================
      */
@@ -347,8 +382,10 @@
       qIndex: 0,
       questions: [],
       questionResults: [], // 'correct100' | 'correct50' | 'wrong' | null
+      practiceMode: false, // True when reviewing missed/hinted questions from Summary
       hintUsed: false,
       answered: false,
+      levelBestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
       levelScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
       levelCorrectCounts: { 1: 0, 2: 0, 3: 0, 4: 0 },
       levelCompleted: { 1: false, 2: false, 3: false, 4: false },
@@ -374,10 +411,11 @@
         ruleWrongPts: '0 分',
         ruleWrongDesc: '顯示正確答案與圖解進下一題',
         hintBtn: '顯示提示 (+50分)',
-        hintUsedBtn: '已顯示坐標圖解',
+        shortHintBtn: '提示',
+        hintUsedBtn: '已顯示圖解',
         directImgBtn: '圖形已顯示 (100分)',
         thinkFirstTitle: '先憑坐標數字思考',
-        thinkFirstSub: '需要坐標平面輔助時，可點擊右上角「顯示提示」展開圖解',
+        thinkFirstSub: '需要坐標平面輔助時，可點擊「提示」展開圖解',
         optHoriz: '水平線 (Horizontal line)',
         optVert: '鉛垂線 (Vertical line)',
         optNeither: '斜線 / 兩者皆非 (Oblique / Neither)',
@@ -385,6 +423,8 @@
         clearKey: '清除',
         sumScoreLbl: '關卡得分',
         sumAccLbl: '答對題數',
+        sumBreakdownLbl: '各題作答紀錄',
+        sumLegend: '✓ 100分  •  💡 50分  •  ✗ 0分',
         levels: [
           {
             id: 1,
@@ -423,10 +463,11 @@
         ruleWrongPts: '0 pts',
         ruleWrongDesc: 'Shows answer, diagram & next',
         hintBtn: 'Show Hint (+50 pts)',
-        hintUsedBtn: 'Hint Diagram Shown',
+        shortHintBtn: 'Hint',
+        hintUsedBtn: 'Hint Shown',
         directImgBtn: 'Diagram Shown (100 pts)',
         thinkFirstTitle: 'Think first from the coordinates',
-        thinkFirstSub: 'Tap "Show Hint" above if you need the coordinate plane diagram',
+        thinkFirstSub: 'Tap "Hint" if you need the coordinate plane diagram',
         optHoriz: 'Horizontal line (水平線)',
         optVert: 'Vertical line (鉛垂線)',
         optNeither: 'Oblique / Neither (斜線 / 兩者皆非)',
@@ -434,6 +475,8 @@
         clearKey: 'Clear',
         sumScoreLbl: 'Level Score',
         sumAccLbl: 'Correct Answers',
+        sumBreakdownLbl: 'Question Breakdown',
+        sumLegend: '✓ 100 pts  •  💡 50 pts  •  ✗ 0 pts',
         levels: [
           {
             id: 1,
@@ -490,31 +533,37 @@
       });
     }
 
+    function updateOverallScorePill() {
+      const total = Object.values(state.levelBestScores).reduce((a, b) => a + b, 0);
+      document.getElementById('overall-score-text').textContent = `${total} / 4000`;
+    }
+
     // --- HOME SCREEN RENDERING ---
     function renderHomeLevels() {
+      updateOverallScorePill();
       const grid = document.getElementById('level-cards-grid');
       const dict = I18N[state.lang];
       grid.innerHTML = '';
 
       dict.levels.forEach(lvl => {
         const done = state.levelCompleted[lvl.id];
-        const score = state.levelScores[lvl.id];
+        const bestScore = state.levelBestScores[lvl.id];
 
         const card = document.createElement('button');
         card.onclick = () => startLevel(lvl.id);
-        card.className = 'p-5 rounded-2xl border-2 bg-white hover:bg-sky-50/70 border-slate-200 hover:border-sky-500 shadow-sm cursor-pointer text-left transition flex flex-col justify-between gap-3';
+        card.className = 'p-4 sm:p-5 rounded-2xl border-2 bg-white hover:bg-sky-50/70 border-slate-200 hover:border-sky-500 shadow-sm cursor-pointer text-left transition flex flex-col justify-between gap-2.5';
 
         const statusBadge = done
-          ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs">✅ ${score} / 1000</span>`
+          ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs">🏆 ${bestScore} / 1000</span>`
           : `<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-extrabold text-xs">${state.lang === 'zh' ? '10 題 • 1000 分' : '10 Qs • 1000 pts'}</span>`;
 
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
               <span class="font-black text-xs uppercase tracking-wider text-sky-600">${lvl.badge}</span>
               ${statusBadge}
             </div>
-            <h3 class="font-black text-lg text-slate-900 mb-1">${lvl.title}</h3>
+            <h3 class="font-black text-base sm:text-lg text-slate-900 mb-1">${lvl.title}</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${lvl.desc}</p>
           </div>
           <div class="text-xs font-extrabold text-sky-600 flex items-center justify-end gap-1">
@@ -532,6 +581,7 @@
       document.getElementById('screen-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('hidden');
       document.getElementById('live-score-pill').classList.add('hidden');
+      document.getElementById('overall-score-pill').classList.remove('hidden');
       renderHomeLevels();
     }
 
@@ -988,8 +1038,8 @@
           inputLabels: [state.lang === 'zh' ? '周界 =' : 'Perim ='],
           catZh: '多邊形周界（平移補全法）',
           catEn: 'Polygon Perimeter',
-          promptZh: `求下圖中六邊形 ABCDEF 的周界。`,
-          promptEn: `Find the perimeter of hexagon ABCDEF shown below.`,
+          promptZh: `求右圖中六邊形 ABCDEF 的周界。`,
+          promptEn: `Find the perimeter of hexagon ABCDEF shown on the right.`,
           subZh: '可點擊圖中任意一條邊線高亮核對，或將內凹邊向外平移補成完整長方形計算。',
           subEn: 'Tap any edge to highlight, or translate inner edges outward to form a rectangle.'
         };
@@ -997,19 +1047,23 @@
     }
 
     // --- GAMEPLAY CONTROLLER ---
-    function startLevel(lvl) {
+    function startLevel(lvl, customQuestions = null) {
       state.currentLevel = lvl;
       state.qIndex = 0;
-      state.questions = generateLevelQuestions(lvl);
-      state.questionResults = new Array(QUESTIONS_PER_LEVEL).fill(null);
-      state.levelScores[lvl] = 0;
-      state.levelCorrectCounts[lvl] = 0;
+      state.practiceMode = Boolean(customQuestions);
+      state.questions = customQuestions || generateLevelQuestions(lvl);
+      state.questionResults = new Array(state.questions.length).fill(null);
+      if (!state.practiceMode) {
+        state.levelScores[lvl] = 0;
+        state.levelCorrectCounts[lvl] = 0;
+      }
 
       document.getElementById('screen-home').classList.add('hidden');
       document.getElementById('screen-summary').classList.add('hidden');
       document.getElementById('screen-play').classList.remove('hidden');
 
       document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('overall-score-pill').classList.add('hidden');
       document.getElementById('live-score-pill').classList.remove('hidden');
       document.getElementById('live-score-pill').classList.add('inline-flex');
 
@@ -1032,24 +1086,31 @@
     }
 
     function updateLiveScorePill() {
-      document.getElementById('live-score-text').textContent = `${state.levelScores[state.currentLevel]} / 1000`;
+      if (state.practiceMode) {
+        document.getElementById('live-score-text').textContent = state.lang === 'zh' ? '錯題重溫模式' : 'Mistake Review';
+      } else {
+        document.getElementById('live-score-text').textContent = `${state.levelScores[state.currentLevel]} / 1000`;
+      }
     }
 
     function renderCurrentQuestion(preserveFeedback = false) {
       const q = state.questions[state.qIndex];
+      const totalQs = state.questions.length;
       const isZh = state.lang === 'zh';
 
       updateLiveScorePill();
 
-      document.getElementById('play-level-badge').textContent = `Level ${state.currentLevel}`;
+      document.getElementById('play-level-badge').textContent = state.practiceMode
+        ? (isZh ? `Level ${state.currentLevel} 重溫` : `Level ${state.currentLevel} Review`)
+        : `Level ${state.currentLevel}`;
       document.getElementById('play-q-counter').textContent = isZh
-        ? `第 ${state.qIndex + 1} / ${QUESTIONS_PER_LEVEL} 題`
-        : `Question ${state.qIndex + 1} / ${QUESTIONS_PER_LEVEL}`;
+        ? `第 ${state.qIndex + 1} / ${totalQs} 題`
+        : `Question ${state.qIndex + 1} / ${totalQs}`;
 
-      // 10 Progress Dots
+      // Progress Dots
       const dotsEl = document.getElementById('play-progress-dots');
       dotsEl.innerHTML = '';
-      for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
+      for (let i = 0; i < totalQs; i++) {
         const res = state.questionResults[i];
         const dot = document.createElement('span');
         let colorCls = 'bg-slate-200';
@@ -1058,44 +1119,87 @@
         else if (res === 'wrong') colorCls = 'bg-rose-500';
         else if (i === state.qIndex) colorCls = 'bg-sky-600 ring-4 ring-sky-100';
 
-        dot.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition ${colorCls}`;
+        dot.className = `w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition ${colorCls}`;
         dotsEl.appendChild(dot);
       }
 
-      // Hint Button state
-      const hintBtn = document.getElementById('btn-show-hint');
+      // Hint Button state (Left header)
+      const hintBtn = document.getElementById('btn-show-hint-left');
       if (q.directImage) {
         hintBtn.disabled = true;
-        hintBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs sm:text-sm cursor-default';
+        hintBtn.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs cursor-default';
         hintBtn.innerHTML = `<span>📐</span><span>${I18N[state.lang].directImgBtn}</span>`;
       } else if (state.hintUsed) {
         hintBtn.disabled = true;
-        hintBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-100 text-sky-800 border border-sky-300 font-extrabold text-xs sm:text-sm cursor-default';
+        hintBtn.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-sky-100 text-sky-800 border border-sky-300 font-extrabold text-xs cursor-default';
         hintBtn.innerHTML = `<span>📍</span><span>${I18N[state.lang].hintUsedBtn}</span>`;
       } else {
         hintBtn.disabled = state.answered;
-        hintBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm transition';
+        hintBtn.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs transition';
         hintBtn.innerHTML = `<span>💡</span><span>${I18N[state.lang].hintBtn}</span>`;
       }
 
       document.getElementById('q-category-tag').textContent = isZh ? q.catZh : q.catEn;
       const potentialPts = (state.hintUsed && !q.directImage) ? 50 : 100;
-      document.getElementById('q-points-tag').textContent = isZh
-        ? `答對可得 ${potentialPts} 分`
-        : `Worth ${potentialPts} pts`;
+      document.getElementById('q-points-tag').textContent = state.practiceMode
+        ? (isZh ? '訂正練習' : 'Practice')
+        : (isZh ? `+${potentialPts} 分` : `+${potentialPts} pts`);
 
       document.getElementById('q-prompt-box').textContent = isZh ? q.promptZh : q.promptEn;
       document.getElementById('q-sub-prompt').textContent = isZh ? q.subZh : q.subEn;
 
-      // Think-First Placeholder vs SVG Coordinate Plane Visibility
+      // Left column: Level 1 Options vs Numeric Input Boxes
+      const l1Box = document.getElementById('l1-options-container');
+      const numBoxesWrap = document.getElementById('numeric-input-boxes-wrapper');
+      const keypadContainer = document.getElementById('keypad-container');
+
+      if (q.level === 1) {
+        l1Box.classList.remove('hidden');
+        numBoxesWrap.classList.add('hidden');
+        keypadContainer.classList.add('hidden');
+        ['horizontal', 'vertical', 'neither'].forEach(opt => {
+          const btn = document.getElementById(`opt-${opt}`);
+          btn.disabled = state.answered;
+          if (!preserveFeedback) {
+            btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+          }
+        });
+      } else {
+        l1Box.classList.add('hidden');
+        numBoxesWrap.classList.remove('hidden');
+        renderInputBoxes();
+
+        // Hide keypad after submission so the Right Column expands to showcase the large annotated diagram!
+        if (state.answered) {
+          keypadContainer.classList.add('hidden');
+        } else {
+          keypadContainer.classList.remove('hidden');
+          renderTouchKeypad3x5();
+        }
+      }
+
+      // Right column: Dynamic Space Allocation for Diagram & Keypad
       const thinkCard = document.getElementById('think-first-card');
       const svgWrapper = document.getElementById('svg-wrapper');
+      const svgStage = document.getElementById('svg-stage');
       const polyNote = document.getElementById('poly-inspect-note');
 
-      if (q.directImage || state.hintUsed || state.answered) {
+      const showDiagram = q.directImage || state.hintUsed || state.answered;
+      const keypadVisible = (q.level !== 1) && !state.answered;
+
+      if (showDiagram) {
         thinkCard.classList.add('hidden');
         svgWrapper.classList.remove('hidden');
+
+        // Dynamic sizing: compact when keypad is open below, full size when keypad is hidden!
+        if (keypadVisible) {
+          svgStage.className = 'w-full max-w-[250px] sm:max-w-[270px] mx-auto bg-white rounded-xl border border-slate-300 p-1 shadow-inner overflow-visible transition-all duration-200';
+        } else {
+          svgStage.className = 'w-full max-w-[430px] mx-auto bg-white rounded-xl border border-slate-300 p-1.5 shadow-inner overflow-visible transition-all duration-200';
+        }
+
         renderQuestionSVG(q, state.answered);
+
         if (q.type === 'l4_polygon' && !state.answered) {
           polyNote.classList.remove('hidden');
           polyNote.textContent = state.selectedPolyEdge >= 0
@@ -1108,26 +1212,6 @@
         thinkCard.classList.remove('hidden');
         svgWrapper.classList.add('hidden');
         polyNote.classList.add('hidden');
-      }
-
-      const l1Box = document.getElementById('l1-options-container');
-      const numSec = document.getElementById('numeric-input-section');
-
-      if (q.level === 1) {
-        l1Box.classList.remove('hidden');
-        numSec.classList.add('hidden');
-        ['horizontal', 'vertical', 'neither'].forEach(opt => {
-          const btn = document.getElementById(`opt-${opt}`);
-          btn.disabled = state.answered;
-          if (!preserveFeedback) {
-            btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
-          }
-        });
-      } else {
-        l1Box.classList.add('hidden');
-        numSec.classList.remove('hidden');
-        renderInputBoxes();
-        renderTouchKeypad3x5();
       }
 
       if (!preserveFeedback) {
@@ -1148,7 +1232,7 @@
       renderCurrentQuestion(true);
     }
 
-    // --- INPUT BOXES & STRICT 3x5 TOUCH KEYPAD ---
+    // --- INPUT BOXES & ZERO-LATENCY 3x5 TOUCH KEYPAD ---
     function renderInputBoxes() {
       const row = document.getElementById('input-boxes-row');
       row.innerHTML = '';
@@ -1157,23 +1241,23 @@
       if (state.inputLayout === 'coord_pair') {
         // Level 3 Rectangle 4th Vertex: D = ( [ x ] , [ y ] )
         const lbl = document.createElement('span');
-        lbl.className = 'font-black text-lg sm:text-xl text-slate-800';
+        lbl.className = 'font-black text-base sm:text-lg text-slate-800';
         lbl.textContent = 'D = (';
         row.appendChild(lbl);
 
-        const boxX = createMathInputElement(0, 'x', touchMode, 'w-24 sm:w-28');
+        const boxX = createMathInputElement(0, 'x', touchMode, 'w-20 sm:w-24');
         row.appendChild(boxX);
 
         const comma = document.createElement('span');
-        comma.className = 'font-black text-2xl text-slate-500 px-0.5';
+        comma.className = 'font-black text-xl text-slate-500 px-0.5';
         comma.textContent = ',';
         row.appendChild(comma);
 
-        const boxY = createMathInputElement(1, 'y', touchMode, 'w-24 sm:w-28');
+        const boxY = createMathInputElement(1, 'y', touchMode, 'w-20 sm:w-24');
         row.appendChild(boxY);
 
         const closeParen = document.createElement('span');
-        closeParen.className = 'font-black text-lg sm:text-xl text-slate-800';
+        closeParen.className = 'font-black text-base sm:text-lg text-slate-800';
         closeParen.textContent = ')';
         row.appendChild(closeParen);
         return;
@@ -1184,10 +1268,10 @@
         wrap.className = 'flex items-center gap-2';
 
         const lbl = document.createElement('span');
-        lbl.className = 'font-extrabold text-base sm:text-lg text-slate-700';
+        lbl.className = 'font-extrabold text-sm sm:text-base text-slate-700';
         lbl.textContent = state.inputLabels[i] || '';
 
-        const box = createMathInputElement(i, '?', touchMode, 'w-32 sm:w-36');
+        const box = createMathInputElement(i, '?', touchMode, 'w-28 sm:w-32');
         wrap.appendChild(lbl);
         wrap.appendChild(box);
         row.appendChild(wrap);
@@ -1203,15 +1287,16 @@
       box.setAttribute('inputmode', 'none');
       box.value = state.inputValues[idx];
       box.placeholder = placeholderTxt;
-      box.className = `math-input-box ${widthCls} px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-center font-mono font-black text-lg sm:text-xl text-slate-900 focus:outline-none ${
+      box.className = `math-input-box ${widthCls} px-2.5 py-2 rounded-xl border-2 border-slate-300 bg-white text-center font-mono font-black text-base sm:text-lg text-slate-900 focus:outline-none ${
         (!state.answered && state.activeInputIdx === idx) ? 'active-focus' : ''
       }`;
 
-      box.onclick = () => {
+      box.addEventListener('pointerdown', (e) => {
         if (state.answered) return;
+        if (touchMode) e.preventDefault();
         state.activeInputIdx = idx;
         renderInputBoxes();
-      };
+      });
 
       box.oninput = (e) => {
         state.inputValues[idx] = e.target.value;
@@ -1236,6 +1321,16 @@
       return box;
     }
 
+    function bindZeroLatencyButton(btn, actionFn) {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (state.answered) return;
+        btn.classList.add('key-pressed');
+        setTimeout(() => btn.classList.remove('key-pressed'), 110);
+        actionFn();
+      });
+    }
+
     function renderTouchKeypad3x5() {
       const auxRow = document.getElementById('keypad-aux-row');
       const mainGrid = document.getElementById('keypad-main-grid');
@@ -1253,9 +1348,9 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.disabled = state.answered;
-          btn.className = `key-btn py-2.5 rounded-xl font-black text-lg ${item.cls}`;
+          btn.className = `key-btn py-2 rounded-xl font-black text-base ${item.cls}`;
           btn.textContent = item.label;
-          btn.onclick = () => handleKeyPress(item.val);
+          bindZeroLatencyButton(btn, () => handleKeyPress(item.val));
           auxRow.appendChild(btn);
         });
       } else {
@@ -1288,17 +1383,17 @@
         { label: '0', val: '0', cls: 'bg-white hover:bg-slate-100 text-slate-900' },
         { label: '⌫', val: 'BACK', cls: 'bg-rose-100 hover:bg-rose-200 text-rose-700' },
 
-        { label: clearText, val: 'CLEAR_ALL', cls: 'bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm sm:text-base' },
-        { label: submitText, val: 'SUBMIT', cls: 'col-span-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm sm:text-base' }
+        { label: clearText, val: 'CLEAR_ALL', cls: 'bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm' },
+        { label: submitText, val: 'SUBMIT', cls: 'col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm' }
       ];
 
       keys.forEach(k => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = state.answered;
-        btn.className = `key-btn py-3.5 px-2 rounded-xl font-black text-xl flex items-center justify-center ${k.cls} ${state.answered ? 'opacity-50 cursor-not-allowed' : ''}`;
+        btn.className = `key-btn py-2.5 sm:py-3 px-2 rounded-xl font-black text-lg sm:text-xl flex items-center justify-center ${k.cls} ${state.answered ? 'opacity-50 cursor-not-allowed' : ''}`;
         btn.textContent = k.label;
-        btn.onclick = () => handleKeyPress(k.val);
+        bindZeroLatencyButton(btn, () => handleKeyPress(k.val));
         mainGrid.appendChild(btn);
       });
     }
@@ -1352,6 +1447,10 @@
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         handleKeyPress('BACK');
+      } else if (e.key === 'Tab' && state.numInputs === 2) {
+        e.preventDefault();
+        state.activeInputIdx = state.activeInputIdx === 0 ? 1 : 0;
+        renderInputBoxes();
       } else if (e.key === 'Enter') {
         e.preventDefault();
         submitNumericAnswer();
@@ -1472,8 +1571,8 @@
                 : `Minus sign error! ${q.larger} − (${q.smaller}) = ${q.larger} + ${Math.abs(q.smaller)} = ${q.answer}.`;
             } else {
               diag = isZh
-                ? '請對照下方坐標平面圖解，數一數兩點之間相隔的單位數。'
-                : 'Refer to the coordinate plane diagram below to verify the exact distance.';
+                ? '請對照右方坐標平面圖解，數一數兩點之間相隔的單位數。'
+                : 'Refer to the coordinate plane diagram on the right to verify the exact distance.';
             }
           } else if (q.type === 'l3_dir') {
             diag = isZh
@@ -1489,8 +1588,8 @@
               : `Since a > ${q.x1}, a − (${q.x1}) = ${q.dist}, so a = ${q.answer}.`;
           } else {
             diag = isZh
-              ? '觀察圖解中的紅色虛線：把內凹的兩邊向外平移，六邊形周界等於外圍大長方形的周界！'
-              : 'Look at the dashed lines: translating the inner edges outward forms a complete bounding rectangle!';
+              ? '觀察右圖中的紅色虛線：把內凹的兩邊向外平移，六邊形周界等於外圍大長方形的周界！'
+              : 'Look at the dashed lines on the right: translating the inner edges outward forms a complete bounding rectangle!';
           }
           finalizeQuestionOutcome(false, diag, buildStepExplanation(q));
         }
@@ -1584,7 +1683,7 @@
 
     function showTemporaryPrompt(msg) {
       const fb = document.getElementById('feedback-panel');
-      fb.className = 'mt-5 rounded-2xl p-3.5 border-2 bg-amber-50 border-amber-300 text-amber-900 animate-pop';
+      fb.className = 'rounded-2xl p-3 border-2 bg-amber-50 border-amber-300 text-amber-900 animate-pop';
       document.getElementById('fb-icon').textContent = '👉';
       document.getElementById('fb-heading').textContent = msg;
       document.getElementById('fb-diagnostic').textContent = '';
@@ -1715,8 +1814,10 @@
       let earned = 0;
       if (isCorrect) {
         earned = (state.hintUsed && !q.directImage) ? 50 : 100;
-        state.levelScores[state.currentLevel] += earned;
-        state.levelCorrectCounts[state.currentLevel]++;
+        if (!state.practiceMode) {
+          state.levelScores[state.currentLevel] += earned;
+          state.levelCorrectCounts[state.currentLevel]++;
+        }
         state.questionResults[state.qIndex] = earned === 100 ? 'correct100' : 'correct50';
       } else {
         state.questionResults[state.qIndex] = 'wrong';
@@ -1728,20 +1829,20 @@
       const fb = document.getElementById('feedback-panel');
 
       if (isCorrect) {
-        fb.className = 'mt-5 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-400 text-emerald-950 animate-pop';
+        fb.className = 'rounded-2xl p-3.5 border-2 bg-emerald-50 border-emerald-400 text-emerald-950 animate-pop';
         document.getElementById('fb-icon').textContent = '🎉';
-        document.getElementById('fb-heading').textContent = isZh
-          ? `答對了！獲得 +${earned} 分`
-          : `Correct! +${earned} pts`;
+        document.getElementById('fb-heading').textContent = state.practiceMode
+          ? (isZh ? '訂正答對了！' : 'Correctly Reviewed!')
+          : (isZh ? `答對了！獲得 +${earned} 分` : `Correct! +${earned} pts`);
         document.getElementById('fb-diagnostic').textContent = isZh
           ? '解題驗證：'
           : 'Verification:';
       } else {
-        fb.className = 'mt-5 rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-950 animate-pop';
+        fb.className = 'rounded-2xl p-3.5 border-2 bg-rose-50 border-rose-300 text-rose-950 animate-pop';
         document.getElementById('fb-icon').textContent = '📖';
         document.getElementById('fb-heading').textContent = isZh
-          ? '答錯了（0 分）— 請參考以下圖解與正確答案'
-          : 'Incorrect (0 pts) — Review the diagram & solution below';
+          ? '答錯了（0 分）— 請參考右方圖解與正確答案'
+          : 'Incorrect (0 pts) — Review the diagram & solution';
         document.getElementById('fb-diagnostic').textContent = diagnosticText;
       }
 
@@ -1752,36 +1853,48 @@
       const actionsEl = document.getElementById('fb-actions');
       actionsEl.innerHTML = '';
       const nextBtn = document.createElement('button');
-      nextBtn.className = `px-5 py-2.5 rounded-xl font-black text-sm shadow-sm transition text-white ${
+      nextBtn.className = `px-5 py-2 rounded-xl font-black text-xs sm:text-sm shadow-sm transition text-white ${
         isCorrect ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-sky-600 hover:bg-sky-700'
       }`;
-      nextBtn.textContent = state.qIndex < (QUESTIONS_PER_LEVEL - 1)
+      const isLast = state.qIndex >= (state.questions.length - 1);
+      nextBtn.textContent = !isLast
         ? (isZh ? '下一題 →' : 'Next Question →')
-        : (isZh ? '查看本關成績 🏆' : 'View Level Summary 🏆');
+        : (state.practiceMode
+            ? (isZh ? '完成錯題重溫 ✓' : 'Finish Review ✓')
+            : (isZh ? '查看本關成績 🏆' : 'View Level Summary 🏆'));
       nextBtn.onclick = advanceQuestion;
       actionsEl.appendChild(nextBtn);
     }
 
     function advanceQuestion() {
-      if (state.qIndex < QUESTIONS_PER_LEVEL - 1) {
+      if (state.qIndex < state.questions.length - 1) {
         state.qIndex++;
         loadQuestionState();
         renderCurrentQuestion();
       } else {
-        showLevelComplete();
+        if (state.practiceMode) {
+          goHome();
+        } else {
+          showLevelComplete();
+        }
       }
     }
 
-    // --- END-OF-LEVEL SUMMARY SCREEN ---
+    // --- END-OF-LEVEL SUMMARY + MISTAKE REVIEW ---
     function showLevelComplete() {
       state.levelCompleted[state.currentLevel] = true;
+      const lvlScore = state.levelScores[state.currentLevel];
+      if (lvlScore > state.levelBestScores[state.currentLevel]) {
+        state.levelBestScores[state.currentLevel] = lvlScore;
+      }
 
       document.getElementById('screen-play').classList.add('hidden');
       document.getElementById('live-score-pill').classList.add('hidden');
+      document.getElementById('overall-score-pill').classList.remove('hidden');
+      updateOverallScorePill();
       document.getElementById('screen-summary').classList.remove('hidden');
 
       const isZh = state.lang === 'zh';
-      const lvlScore = state.levelScores[state.currentLevel];
       const correctCnt = state.levelCorrectCounts[state.currentLevel];
       const stars = lvlScore >= 850 ? '⭐⭐⭐' : lvlScore >= 500 ? '⭐⭐' : '⭐';
 
@@ -1793,18 +1906,60 @@
       document.getElementById('sum-score-val').textContent = `${lvlScore} / 1000`;
       document.getElementById('sum-acc-val').textContent = `${correctCnt} / 10`;
 
+      // Render 10-question status strip
+      const stripEl = document.getElementById('sum-status-strip');
+      stripEl.innerHTML = '';
+      const reviewQueue = [];
+
+      state.questionResults.forEach((res, idx) => {
+        const cell = document.createElement('div');
+        let badgeCls = 'bg-slate-200 text-slate-700';
+        let sym = '•';
+        if (res === 'correct100') {
+          badgeCls = 'bg-emerald-100 border-emerald-300 text-emerald-800';
+          sym = '✓';
+        } else if (res === 'correct50') {
+          badgeCls = 'bg-amber-100 border-amber-300 text-amber-800';
+          sym = '💡';
+          reviewQueue.push(state.questions[idx]);
+        } else {
+          badgeCls = 'bg-rose-100 border-rose-300 text-rose-800';
+          sym = '✗';
+          reviewQueue.push(state.questions[idx]);
+        }
+        cell.className = `p-1.5 rounded-xl border text-center font-extrabold text-xs ${badgeCls}`;
+        cell.innerHTML = `<div class="text-[10px] opacity-75">Q${idx + 1}</div><div>${sym}</div>`;
+        stripEl.appendChild(cell);
+      });
+
       const btnWrap = document.getElementById('sum-buttons');
       btnWrap.innerHTML = '';
 
-      const retryBtn = document.createElement('button');
-      retryBtn.className = 'flex-1 py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm sm:text-base border border-slate-300 transition';
-      retryBtn.textContent = isZh ? '🔄 重玩本關（全新 10 題）' : '🔄 Replay Level (New 10 Qs)';
-      retryBtn.onclick = () => startLevel(state.currentLevel);
-      btnWrap.appendChild(retryBtn);
+      // Mistake / Hint Review Button (if any question was wrong or needed hint)
+      if (reviewQueue.length > 0) {
+        const reviewBtn = document.createElement('button');
+        reviewBtn.className = 'flex-1 py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm shadow-sm transition';
+        reviewBtn.textContent = isZh
+          ? `📝 錯題重溫 (${reviewQueue.length} 題)`
+          : `📝 Review Mistakes (${reviewQueue.length})`;
+        reviewBtn.onclick = () => startLevel(state.currentLevel, reviewQueue);
+        btnWrap.appendChild(reviewBtn);
+      }
+
+      // Next Level Button (if level < 4)
+      if (state.currentLevel < 4) {
+        const nextLvlBtn = document.createElement('button');
+        nextLvlBtn.className = 'flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm transition';
+        nextLvlBtn.textContent = isZh
+          ? `下一關 Level ${state.currentLevel + 1} →`
+          : `Next: Level ${state.currentLevel + 1} →`;
+        nextLvlBtn.onclick = () => startLevel(state.currentLevel + 1);
+        btnWrap.appendChild(nextLvlBtn);
+      }
 
       const menuBtn = document.createElement('button');
-      menuBtn.className = 'flex-1 py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm sm:text-base shadow-sm transition';
-      menuBtn.textContent = isZh ? '🏠 返回關卡選單' : '🏠 Back to Level Menu';
+      menuBtn.className = 'flex-1 py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs sm:text-sm shadow-sm transition';
+      menuBtn.textContent = isZh ? '🏠 返回首頁' : '🏠 Home';
       menuBtn.onclick = goHome;
       btnWrap.appendChild(menuBtn);
     }
@@ -1825,141 +1980,141 @@
             : (isZh ? '📍 提示圖解：已標出題目坐標點' : '📍 Hint Diagram: Points Plotted'));
 
       // =========================================================================
-      // 1. LEVEL 4 ALGEBRAIC COORDINATE DIAGRAM (460x260 VIEWBOX, ZERO CLIPPING)
+      // 1. LEVEL 4 ALGEBRAIC COORDINATE DIAGRAM (520x380 VIEWBOX, ZERO CLIPPING)
       // =========================================================================
       if (q.type === 'l4_alg_dist' || q.type === 'l4_solve_a' || q.type === 'l4_alg_single' || q.type === 'l4_alg_reverse') {
         document.getElementById('svg-scale-note').textContent = isZh ? '圖示僅供參考 / Not to scale' : 'Not to scale';
-        const vw = 460;
-        const vh = 260;
-        const ox = 200; // Centered Y-axis with generous space on BOTH left and right sides
-        const oy = 135; // Centered X-axis with generous space above and below
+        const vw = 520;
+        const vh = 380;
+        const ox = 230; // Centered Y-axis with generous space on BOTH left and right sides
+        const oy = 195; // Centered X-axis with generous space above and below
         let parts = [];
 
         // Not to scale label strictly inside top-right with safe margin
-        parts.push(`<text x="${vw - 14}" y="20" text-anchor="end" font-size="11" font-weight="800" fill="#64748b">${isZh ? '圖示僅供參考 / Not to scale' : 'Not to scale'}</text>`);
+        parts.push(`<text x="${vw - 18}" y="26" text-anchor="end" font-size="12.5" font-weight="800" fill="#64748b">${isZh ? '圖示僅供參考 / Not to scale' : 'Not to scale'}</text>`);
 
         // Full X-axis and Y-axis with crisp arrows
-        parts.push(`<line x1="26" y1="${oy}" x2="${vw - 32}" y2="${oy}" stroke="#0f172a" stroke-width="2.2" />`);
-        parts.push(`<polygon points="${vw - 26},${oy} ${vw - 35},${oy - 4.5} ${vw - 35},${oy + 4.5}" fill="#0f172a" />`);
-        parts.push(`<text x="${vw - 20}" y="${oy + 4}" text-anchor="start" font-size="14" font-weight="900" font-style="italic" fill="#0284c7">x</text>`);
+        parts.push(`<line x1="28" y1="${oy}" x2="${vw - 36}" y2="${oy}" stroke="#0f172a" stroke-width="2.4" />`);
+        parts.push(`<polygon points="${vw - 28},${oy} ${vw - 39},${oy - 5} ${vw - 39},${oy + 5}" fill="#0f172a" />`);
+        parts.push(`<text x="${vw - 22}" y="${oy + 5}" text-anchor="start" font-size="16" font-weight="900" font-style="italic" fill="#0284c7">x</text>`);
 
-        parts.push(`<line x1="${ox}" y1="30" x2="${ox}" y2="${vh - 20}" stroke="#0f172a" stroke-width="2.2" />`);
-        parts.push(`<polygon points="${ox},24 ${ox - 4.5},33 ${ox + 4.5},33" fill="#0f172a" />`);
-        parts.push(`<text x="${ox}" y="18" text-anchor="middle" font-size="14" font-weight="900" font-style="italic" fill="#e11d48">y</text>`);
+        parts.push(`<line x1="${ox}" y1="36" x2="${ox}" y2="${vh - 24}" stroke="#0f172a" stroke-width="2.4" />`);
+        parts.push(`<polygon points="${ox},28 ${ox - 5},39 ${ox + 5},39" fill="#0f172a" />`);
+        parts.push(`<text x="${ox}" y="22" text-anchor="middle" font-size="16" font-weight="900" font-style="italic" fill="#e11d48">y</text>`);
 
         // Origin O cleanly at bottom-left of (ox, oy)
-        parts.push(`<text x="${ox - 8}" y="${oy + 17}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a" class="svg-halo-sm">O</text>`);
+        parts.push(`<text x="${ox - 10}" y="${oy + 20}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">O</text>`);
 
         if (q.type === 'l4_alg_dist') {
           if (q.orientation === 'horizontal') {
             const isPosY = q.fixedCoord > 0;
-            const py = isPosY ? (oy - 58) : (oy + 58);
-            const xB = ox + 55;
-            const xA = ox + 175;
+            const py = isPosY ? (oy - 82) : (oy + 82);
+            const xB = ox + 65;
+            const xA = ox + 205;
 
-            parts.push(`<line x1="${ox}" y1="${py}" x2="${xA}" y2="${py}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3" />`);
-            parts.push(`<text x="${ox - 8}" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.fixedCoord}</text>`);
+            parts.push(`<line x1="${ox}" y1="${py}" x2="${xA}" y2="${py}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`);
+            parts.push(`<text x="${ox - 10}" y="${py + 5}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.fixedCoord}</text>`);
 
-            parts.push(`<line x1="${xB}" y1="${py}" x2="${xA}" y2="${py}" stroke="#0284c7" stroke-width="4" />`);
-            parts.push(`<circle cx="${xB}" cy="${py}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
-            parts.push(`<circle cx="${xA}" cy="${py}" r="6" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
+            parts.push(`<line x1="${xB}" y1="${py}" x2="${xA}" y2="${py}" stroke="#0284c7" stroke-width="4.5" />`);
+            parts.push(`<circle cx="${xB}" cy="${py}" r="6.5" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
+            parts.push(`<circle cx="${xA}" cy="${py}" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
 
-            const lblY = isPosY ? (py - 14) : (py + 23);
-            parts.push(`<text x="${xB}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#e11d48" class="svg-halo">${q.pB}</text>`);
-            parts.push(`<text x="${xA}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0284c7" class="svg-halo">${q.pA}</text>`);
+            const lblY = isPosY ? (py - 16) : (py + 26);
+            parts.push(`<text x="${xB}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#e11d48" class="svg-halo">${q.pB}</text>`);
+            parts.push(`<text x="${xA}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#0284c7" class="svg-halo">${q.pA}</text>`);
 
             if (showFullAnalysis) {
-              const arcY = isPosY ? (py + 23) : (py - 18);
-              parts.push(`<text x="${(xB + xA) / 2}" y="${arcY}" text-anchor="middle" font-size="13" font-weight="900" fill="#059669" class="svg-halo">AB = ${q.answer}</text>`);
+              const arcY = isPosY ? (py + 28) : (py - 20);
+              parts.push(`<text x="${(xB + xA) / 2}" y="${arcY}" text-anchor="middle" font-size="15" font-weight="900" fill="#059669" class="svg-halo">AB = ${q.answer}</text>`);
             }
           } else {
             // Vertical algebraic segment: strictly place points at generous distance from Y-axis and put ALL labels on the INNER side (toward Y-axis) so zero edge clipping!
             const isPosX = q.fixedCoord > 0;
-            const px = isPosX ? (ox + 125) : (ox - 125);
-            const yQ = oy - 28;
-            const yP = oy - 86;
+            const px = isPosX ? (ox + 150) : (ox - 150);
+            const yQ = oy - 40;
+            const yP = oy - 125;
 
-            parts.push(`<line x1="${px}" y1="${oy}" x2="${px}" y2="${yP}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3" />`);
-            parts.push(`<text x="${px}" y="${oy + 17}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.fixedCoord}</text>`);
+            parts.push(`<line x1="${px}" y1="${oy}" x2="${px}" y2="${yP}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`);
+            parts.push(`<text x="${px}" y="${oy + 20}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.fixedCoord}</text>`);
 
-            parts.push(`<line x1="${px}" y1="${yQ}" x2="${px}" y2="${yP}" stroke="#0284c7" stroke-width="4" />`);
-            parts.push(`<circle cx="${px}" cy="${yP}" r="6" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
-            parts.push(`<circle cx="${px}" cy="${yQ}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
+            parts.push(`<line x1="${px}" y1="${yQ}" x2="${px}" y2="${yP}" stroke="#0284c7" stroke-width="4.5" />`);
+            parts.push(`<circle cx="${px}" cy="${yP}" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
+            parts.push(`<circle cx="${px}" cy="${yQ}" r="6.5" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
 
             // Place labels INWARD (to the right if left of y-axis; to the left if right of y-axis)
             const anchor = isPosX ? 'end' : 'start';
-            const dx = isPosX ? -12 : 12;
-            parts.push(`<text x="${px + dx}" y="${yP + 4}" text-anchor="${anchor}" font-size="12.5" font-weight="900" fill="#0284c7" class="svg-halo">${q.pA}</text>`);
-            parts.push(`<text x="${px + dx}" y="${yQ + 4}" text-anchor="${anchor}" font-size="12.5" font-weight="900" fill="#e11d48" class="svg-halo">${q.pB}</text>`);
+            const dx = isPosX ? -14 : 14;
+            parts.push(`<text x="${px + dx}" y="${yP + 5}" text-anchor="${anchor}" font-size="14" font-weight="900" fill="#0284c7" class="svg-halo">${q.pA}</text>`);
+            parts.push(`<text x="${px + dx}" y="${yQ + 5}" text-anchor="${anchor}" font-size="14" font-weight="900" fill="#e11d48" class="svg-halo">${q.pB}</text>`);
 
             if (showFullAnalysis) {
-              parts.push(`<text x="${px + dx}" y="${(yP + yQ) / 2 + 4}" text-anchor="${anchor}" font-size="13" font-weight="900" fill="#059669" class="svg-halo">PQ = ${q.answer}</text>`);
+              parts.push(`<text x="${px + dx}" y="${(yP + yQ) / 2 + 5}" text-anchor="${anchor}" font-size="15" font-weight="900" fill="#059669" class="svg-halo">PQ = ${q.answer}</text>`);
             }
           }
         } else if (q.type === 'l4_solve_a') {
           const isPosY = q.yVal > 0;
-          const py = isPosY ? (oy - 58) : (oy + 58);
-          const lblY = isPosY ? (py - 14) : (py + 23);
-          const xA = ox - 85;
-          const xB = ox + 135;
+          const py = isPosY ? (oy - 82) : (oy + 82);
+          const lblY = isPosY ? (py - 16) : (py + 26);
+          const xA = ox - 105;
+          const xB = ox + 155;
 
-          parts.push(`<line x1="${xA}" y1="${py}" x2="${xB}" y2="${py}" stroke="#0284c7" stroke-width="3.5" />`);
-          parts.push(`<text x="${ox - 8}" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.yVal}</text>`);
+          parts.push(`<line x1="${xA}" y1="${py}" x2="${xB}" y2="${py}" stroke="#0284c7" stroke-width="4" />`);
+          parts.push(`<text x="${ox - 10}" y="${py + 5}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.yVal}</text>`);
 
-          parts.push(`<circle cx="${xA}" cy="${py}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
-          parts.push(`<circle cx="${xB}" cy="${py}" r="6" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<circle cx="${xA}" cy="${py}" r="6.5" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<circle cx="${xB}" cy="${py}" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
 
-          parts.push(`<text x="${xA}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#e11d48" class="svg-halo">A(${q.x1}, ${q.yVal})</text>`);
-          parts.push(`<text x="${xB}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0284c7" class="svg-halo">B(${showFullAnalysis ? q.answer : 'a'}, ${q.yVal})</text>`);
+          parts.push(`<text x="${xA}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#e11d48" class="svg-halo">A(${q.x1}, ${q.yVal})</text>`);
+          parts.push(`<text x="${xB}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#0284c7" class="svg-halo">B(${showFullAnalysis ? q.answer : 'a'}, ${q.yVal})</text>`);
 
-          const midY = isPosY ? (py + 22) : (py - 18);
-          parts.push(`<text x="${(xA + xB) / 2}" y="${midY}" text-anchor="middle" font-size="13" font-weight="900" fill="#059669" class="svg-halo">AB = ${q.dist}</text>`);
+          const midY = isPosY ? (py + 26) : (py - 20);
+          parts.push(`<text x="${(xA + xB) / 2}" y="${midY}" text-anchor="middle" font-size="15" font-weight="900" fill="#059669" class="svg-halo">AB = ${q.dist}</text>`);
         } else if (q.type === 'l4_alg_single') {
           const isPosY = q.y0 > 0;
-          const py = isPosY ? (oy - 58) : (oy + 58);
-          const lblY = isPosY ? (py - 14) : (py + 23);
-          const xQ = ox + 45;
-          const xP = ox + 175;
+          const py = isPosY ? (oy - 82) : (oy + 82);
+          const lblY = isPosY ? (py - 16) : (py + 26);
+          const xQ = ox + 55;
+          const xP = ox + 205;
 
-          parts.push(`<line x1="${ox}" y1="${py}" x2="${xP}" y2="${py}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3" />`);
-          parts.push(`<text x="${ox - 8}" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.y0}</text>`);
+          parts.push(`<line x1="${ox}" y1="${py}" x2="${xP}" y2="${py}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`);
+          parts.push(`<text x="${ox - 10}" y="${py + 5}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.y0}</text>`);
 
-          parts.push(`<circle cx="${xQ}" cy="${py}" r="6" fill="#0f172a" stroke="#fff" stroke-width="2" />`);
-          parts.push(`<text x="${xQ}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo">Q(${q.varName}, ${q.y0})</text>`);
-          parts.push(`<line x1="${xQ}" y1="${py}" x2="${xP}" y2="${py}" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="5 3" />`);
-          parts.push(`<circle cx="${xP}" cy="${py}" r="6" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
-          parts.push(`<text x="${(xQ + xP) / 2}" y="${isPosY ? py + 20 : py - 14}" text-anchor="middle" font-size="12" font-weight="900" fill="#0284c7">+${q.dist} (${isZh ? '右方' : 'Right'})</text>`);
+          parts.push(`<circle cx="${xQ}" cy="${py}" r="6.5" fill="#0f172a" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<text x="${xQ}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo">Q(${q.varName}, ${q.y0})</text>`);
+          parts.push(`<line x1="${xQ}" y1="${py}" x2="${xP}" y2="${py}" stroke="#0284c7" stroke-width="4" stroke-dasharray="6 3" />`);
+          parts.push(`<circle cx="${xP}" cy="${py}" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<text x="${(xQ + xP) / 2}" y="${isPosY ? py + 24 : py - 16}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0284c7">+${q.dist} (${isZh ? '右方' : 'Right'})</text>`);
           if (showFullAnalysis) {
-            parts.push(`<text x="${xP}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#059669" class="svg-halo">P(${q.varName}+${q.dist}, ${q.y0})</text>`);
+            parts.push(`<text x="${xP}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#059669" class="svg-halo">P(${q.varName}+${q.dist}, ${q.y0})</text>`);
           }
         } else {
           // l4_alg_reverse (two solutions)
           const isPosY = q.y0 > 0;
-          const py = isPosY ? (oy - 58) : (oy + 58);
-          const lblY = isPosY ? (py - 14) : (py + 23);
-          const xCenter = ox + 90;
-          const xLeft = ox + 15;
-          const xRight = ox + 165;
+          const py = isPosY ? (oy - 82) : (oy + 82);
+          const lblY = isPosY ? (py - 16) : (py + 26);
+          const xCenter = ox + 115;
+          const xLeft = ox + 22;
+          const xRight = ox + 208;
 
-          parts.push(`<line x1="${ox}" y1="${py}" x2="${xRight}" y2="${py}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3" />`);
-          parts.push(`<text x="${ox - 8}" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.y0}</text>`);
+          parts.push(`<line x1="${ox}" y1="${py}" x2="${xRight}" y2="${py}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`);
+          parts.push(`<text x="${ox - 10}" y="${py + 5}" text-anchor="end" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo-sm">${q.y0}</text>`);
 
-          parts.push(`<circle cx="${xCenter}" cy="${py}" r="6" fill="#0f172a" stroke="#fff" stroke-width="2" />`);
-          parts.push(`<text x="${xCenter}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo">A(${q.varName}, ${q.y0})</text>`);
+          parts.push(`<circle cx="${xCenter}" cy="${py}" r="6.5" fill="#0f172a" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<text x="${xCenter}" y="${lblY}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" class="svg-halo">A(${q.varName}, ${q.y0})</text>`);
 
-          parts.push(`<line x1="${xLeft}" y1="${py}" x2="${xCenter}" y2="${py}" stroke="#e11d48" stroke-width="3.2" stroke-dasharray="5 3" />`);
-          parts.push(`<line x1="${xCenter}" y1="${py}" x2="${xRight}" y2="${py}" stroke="#0284c7" stroke-width="3.2" stroke-dasharray="5 3" />`);
-          parts.push(`<circle cx="${xLeft}" cy="${py}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
-          parts.push(`<circle cx="${xRight}" cy="${py}" r="5.5" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<line x1="${xLeft}" y1="${py}" x2="${xCenter}" y2="${py}" stroke="#e11d48" stroke-width="3.6" stroke-dasharray="5 3" />`);
+          parts.push(`<line x1="${xCenter}" y1="${py}" x2="${xRight}" y2="${py}" stroke="#0284c7" stroke-width="3.6" stroke-dasharray="5 3" />`);
+          parts.push(`<circle cx="${xLeft}" cy="${py}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2" />`);
+          parts.push(`<circle cx="${xRight}" cy="${py}" r="6" fill="#0284c7" stroke="#fff" stroke-width="2" />`);
 
-          const subLblY = isPosY ? (py + 20) : (py - 14);
-          parts.push(`<text x="${(xLeft + xCenter) / 2}" y="${subLblY}" text-anchor="middle" font-size="12" font-weight="900" fill="#e11d48">−${q.dist}</text>`);
-          parts.push(`<text x="${(xCenter + xRight) / 2}" y="${subLblY}" text-anchor="middle" font-size="12" font-weight="900" fill="#0284c7">+${q.dist}</text>`);
+          const subLblY = isPosY ? (py + 24) : (py - 16);
+          parts.push(`<text x="${(xLeft + xCenter) / 2}" y="${subLblY}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#e11d48">−${q.dist}</text>`);
+          parts.push(`<text x="${(xCenter + xRight) / 2}" y="${subLblY}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0284c7">+${q.dist}</text>`);
 
           if (showFullAnalysis) {
-            const ansY = isPosY ? (py + 38) : (py - 30);
-            parts.push(`<text x="${xLeft}" y="${ansY}" text-anchor="middle" font-size="12" font-weight="900" fill="#e11d48" class="svg-halo">${q.varName}−${q.dist}</text>`);
-            parts.push(`<text x="${xRight}" y="${ansY}" text-anchor="middle" font-size="12" font-weight="900" fill="#0284c7" class="svg-halo">${q.varName}+${q.dist}</text>`);
+            const ansY = isPosY ? (py + 46) : (py - 34);
+            parts.push(`<text x="${xLeft}" y="${ansY}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#e11d48" class="svg-halo">${q.varName}−${q.dist}</text>`);
+            parts.push(`<text x="${xRight}" y="${ansY}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0284c7" class="svg-halo">${q.varName}+${q.dist}</text>`);
           }
         }
 
@@ -1968,11 +2123,11 @@
       }
 
       // =========================================================================
-      // 2. HIGH-CONTRAST 480x480 CARTESIAN PLANE (-6 to +6) WITH 60px MARGIN & INWARD CLAMPING
+      // 2. HIGH-CONTRAST 500x500 CARTESIAN PLANE (-6 to +6) WITH 64px MARGIN & INWARD CLAMPING
       // =========================================================================
       document.getElementById('svg-scale-note').textContent = isZh ? '1 格 = 1 單位' : '1 grid = 1 unit';
-      const size = 480;
-      const pad = 60; // Generous 60px margin on all 4 sides so x=-6 / x=+6 labels NEVER clip!
+      const size = 500;
+      const pad = 64; // Generous 64px margin on all 4 sides so x=-6 / x=+6 labels NEVER clip!
       const minG = -6, maxG = 6;
       const step = (size - pad * 2) / (maxG - minG);
       const toX = (gx) => pad + (gx - minG) * step;
@@ -1986,89 +2141,89 @@
         const px = toX(g);
         const py = toY(g);
         const isAxis = g === 0;
-        svgParts.push(`<line x1="${px}" y1="${pad}" x2="${px}" y2="${size - pad}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2.5 : 1.1}" />`);
-        svgParts.push(`<line x1="${pad}" y1="${py}" x2="${size - pad}" y2="${py}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2.5 : 1.1}" />`);
+        svgParts.push(`<line x1="${px}" y1="${pad}" x2="${px}" y2="${size - pad}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2.6 : 1.1}" />`);
+        svgParts.push(`<line x1="${pad}" y1="${py}" x2="${size - pad}" y2="${py}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2.6 : 1.1}" />`);
       }
 
       // Axis Arrows
-      svgParts.push(`<polygon points="${size - pad + 12},${oy} ${size - pad + 3},${oy - 4.5} ${size - pad + 3},${oy + 4.5}" fill="#0f172a" />`);
-      svgParts.push(`<polygon points="${ox},${pad - 12} ${ox - 4.5},${pad - 3} ${ox + 4.5},${pad - 3}" fill="#0f172a" />`);
+      svgParts.push(`<polygon points="${size - pad + 13},${oy} ${size - pad + 3},${oy - 5} ${size - pad + 3},${oy + 5}" fill="#0f172a" />`);
+      svgParts.push(`<polygon points="${ox},${pad - 13} ${ox - 5},${pad - 3} ${ox + 5},${pad - 3}" fill="#0f172a" />`);
 
       // Axis Tick Labels with White Halo
       for (let g = minG; g <= maxG; g++) {
         if (g === 0) continue;
         const px = toX(g);
         const py = toY(g);
-        svgParts.push(`<text x="${px}" y="${oy + 18}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569" class="svg-halo-sm">${g}</text>`);
-        svgParts.push(`<text x="${ox - 9}" y="${py + 4}" text-anchor="end" font-size="11.5" font-weight="800" fill="#475569" class="svg-halo-sm">${g}</text>`);
+        svgParts.push(`<text x="${px}" y="${oy + 19}" text-anchor="middle" font-size="12" font-weight="800" fill="#475569" class="svg-halo-sm">${g}</text>`);
+        svgParts.push(`<text x="${ox - 10}" y="${py + 4}" text-anchor="end" font-size="12" font-weight="800" fill="#475569" class="svg-halo-sm">${g}</text>`);
       }
 
       // Origin 'O' cleanly at bottom-left of (0,0) without overlapping -1 ticks
-      svgParts.push(`<text x="${ox - 10}" y="${oy + 18}" text-anchor="end" font-size="13" font-weight="900" fill="#0f172a" class="svg-halo-sm">O</text>`);
-      svgParts.push(`<text x="${size - pad + 18}" y="${oy + 5}" font-size="15.5" font-weight="900" font-style="italic" fill="#0284c7">x</text>`);
-      svgParts.push(`<text x="${ox}" y="${pad - 18}" text-anchor="middle" font-size="15.5" font-weight="900" font-style="italic" fill="#e11d48">y</text>`);
+      svgParts.push(`<text x="${ox - 11}" y="${oy + 19}" text-anchor="end" font-size="13.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">O</text>`);
+      svgParts.push(`<text x="${size - pad + 19}" y="${oy + 5}" font-size="16" font-weight="900" font-style="italic" fill="#0284c7">x</text>`);
+      svgParts.push(`<text x="${ox}" y="${pad - 19}" text-anchor="middle" font-size="16" font-weight="900" font-style="italic" fill="#e11d48">y</text>`);
 
       // Smart Boundary-Clamped Point Drawer (Guarantees 100% visibility even at x = -6 or x = +6)
       const drawPt = (pt, color = '#0284c7', forceDir = null) => {
         const cx = toX(pt.x), cy = toY(pt.y);
         const lbl = `${pt.name}(${pt.x}, ${pt.y})`;
 
-        let dx = 10, dy = -12, anchor = 'start';
+        let dx = 11, dy = -13, anchor = 'start';
 
-        // Horizontal inward placement: if near left edge (x <= -4), place label to the RIGHT; if near right edge (x >= 4), place to the LEFT
-        if (pt.x <= -4) {
-          dx = 10; anchor = 'start';
-        } else if (pt.x >= 4) {
-          dx = -10; anchor = 'end';
+        // Horizontal inward placement: if near left edge (x <= -3), place label to the RIGHT; if near right edge (x >= 3), place to the LEFT
+        if (pt.x <= -3) {
+          dx = 11; anchor = 'start';
+        } else if (pt.x >= 3) {
+          dx = -11; anchor = 'end';
         } else if (forceDir === 'left') {
-          dx = -10; anchor = 'end';
+          dx = -11; anchor = 'end';
         } else if (forceDir === 'right') {
-          dx = 10; anchor = 'start';
+          dx = 11; anchor = 'start';
         } else {
-          dx = pt.x < 0 ? -10 : 10;
+          dx = pt.x < 0 ? -11 : 11;
           anchor = pt.x < 0 ? 'end' : 'start';
         }
 
         // Vertical inward placement
         if (pt.y <= -4) {
-          dy = -12;
+          dy = -13;
         } else if (pt.y >= 4) {
-          dy = 22;
+          dy = 23;
         } else if (pt.y < 0) {
-          dy = 21;
+          dy = 22;
         } else if (pt.y > 0) {
-          dy = -12;
+          dy = -13;
         } else {
-          dy = -14;
+          dy = -15;
         }
 
-        // Clamp final text X position strictly inside [14, size - 14]
+        // Hard clamp final text X/Y position strictly inside safe SVG bounds
         let tx = cx + dx;
         if (anchor === 'start') {
-          tx = clampVal(tx, 14, size - 85);
+          tx = clampVal(tx, 16, size - 95);
         } else {
-          tx = clampVal(tx, 85, size - 14);
+          tx = clampVal(tx, 95, size - 16);
         }
-        const ty = clampVal(cy + dy, 22, size - 12);
+        const ty = clampVal(cy + dy, 24, size - 14);
 
-        svgParts.push(`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${oy}" stroke="${color}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.5" />`);
-        svgParts.push(`<line x1="${cx}" y1="${cy}" x2="${ox}" y2="${cy}" stroke="${color}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.5" />`);
-        svgParts.push(`<circle cx="${cx}" cy="${cy}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="2.2" />`);
-        svgParts.push(`<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="13.5" font-weight="900" fill="${color}" class="svg-halo">${lbl}</text>`);
+        svgParts.push(`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${oy}" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.5" />`);
+        svgParts.push(`<line x1="${cx}" y1="${cy}" x2="${ox}" y2="${cy}" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.5" />`);
+        svgParts.push(`<circle cx="${cx}" cy="${cy}" r="6.8" fill="${color}" stroke="#ffffff" stroke-width="2.4" />`);
+        svgParts.push(`<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="14" font-weight="900" fill="${color}" class="svg-halo">${lbl}</text>`);
       };
 
       if (q.type === 'l1_orientation' || q.type === 'l2_dist') {
         const ax = toX(q.pA.x), ay = toY(q.pA.y);
         const bx = toX(q.pB.x), by = toY(q.pB.y);
         if (showFullAnalysis) {
-          svgParts.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#059669" stroke-width="4" stroke-dasharray="6 4" />`);
+          svgParts.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#059669" stroke-width="4.2" stroke-dasharray="6 4" />`);
           if (q.type === 'l2_dist') {
             const mx = (ax + bx) / 2;
             const my = (ay + by) / 2;
-            const distLabelY = q.orientation === 'horizontal' ? (q.pA.y >= 0 ? my - 14 : my + 24) : my;
-            const distLabelX = q.orientation === 'vertical' ? (q.pA.x >= 0 ? mx + 12 : mx - 12) : mx;
+            const distLabelY = q.orientation === 'horizontal' ? (q.pA.y >= 0 ? my - 15 : my + 25) : my;
+            const distLabelX = q.orientation === 'vertical' ? (q.pA.x >= 0 ? mx + 13 : mx - 13) : mx;
             const distAnchor = q.orientation === 'vertical' ? (q.pA.x >= 0 ? 'start' : 'end') : 'middle';
-            svgParts.push(`<text x="${distLabelX}" y="${distLabelY}" text-anchor="${distAnchor}" font-size="14" font-weight="900" fill="#059669" class="svg-halo">${q.answer} ${isZh ? '單位' : 'units'}</text>`);
+            svgParts.push(`<text x="${distLabelX}" y="${distLabelY}" text-anchor="${distAnchor}" font-size="14.5" font-weight="900" fill="#059669" class="svg-halo">${q.answer} ${isZh ? '單位' : 'units'}</text>`);
           }
         }
         drawPt(q.pA, '#0284c7');
@@ -2081,7 +2236,7 @@
             x: q.dir === 'right' ? q.basePt.x + q.dist : q.dir === 'left' ? q.basePt.x - q.dist : q.basePt.x,
             y: q.dir === 'up' ? q.basePt.y + q.dist : q.dir === 'down' ? q.basePt.y - q.dist : q.basePt.y
           };
-          svgParts.push(`<line x1="${toX(q.basePt.x)}" y1="${toY(q.basePt.y)}" x2="${toX(destPt.x)}" y2="${toY(destPt.y)}" stroke="#059669" stroke-width="3.5" stroke-dasharray="5 4" />`);
+          svgParts.push(`<line x1="${toX(q.basePt.x)}" y1="${toY(q.basePt.y)}" x2="${toX(destPt.x)}" y2="${toY(destPt.y)}" stroke="#059669" stroke-width="3.8" stroke-dasharray="5 4" />`);
           drawPt(destPt, '#059669');
         }
       } else if (q.type === 'l3_reverse') {
@@ -2093,26 +2248,26 @@
           const p2 = q.orientation === 'horizontal'
             ? { name: 'B₂', x: q.ansPair[1], y: q.basePt.y }
             : { name: 'Q₂', x: q.basePt.x, y: q.ansPair[1] };
-          svgParts.push(`<line x1="${toX(p1.x)}" y1="${toY(p1.y)}" x2="${toX(p2.x)}" y2="${toY(p2.y)}" stroke="#059669" stroke-width="3" stroke-dasharray="5 4" />`);
+          svgParts.push(`<line x1="${toX(p1.x)}" y1="${toY(p1.y)}" x2="${toX(p2.x)}" y2="${toY(p2.y)}" stroke="#059669" stroke-width="3.2" stroke-dasharray="5 4" />`);
           drawPt(p1, '#059669', 'right');
           drawPt(p2, '#e11d48', 'left');
         }
       } else if (q.type === 'l3_rect') {
-        svgParts.push(`<line x1="${toX(q.pA.x)}" y1="${toY(q.pA.y)}" x2="${toX(q.pB.x)}" y2="${toY(q.pB.y)}" stroke="#0284c7" stroke-width="3" />`);
-        svgParts.push(`<line x1="${toX(q.pB.x)}" y1="${toY(q.pB.y)}" x2="${toX(q.pC.x)}" y2="${toY(q.pC.y)}" stroke="#0284c7" stroke-width="3" />`);
+        svgParts.push(`<line x1="${toX(q.pA.x)}" y1="${toY(q.pA.y)}" x2="${toX(q.pB.x)}" y2="${toY(q.pB.y)}" stroke="#0284c7" stroke-width="3.2" />`);
+        svgParts.push(`<line x1="${toX(q.pB.x)}" y1="${toY(q.pB.y)}" x2="${toX(q.pC.x)}" y2="${toY(q.pC.y)}" stroke="#0284c7" stroke-width="3.2" />`);
 
         if (showFullAnalysis) {
-          svgParts.push(`<line x1="${toX(q.pC.x)}" y1="${toY(q.pC.y)}" x2="${toX(q.pD.x)}" y2="${toY(q.pD.y)}" stroke="#059669" stroke-width="3" stroke-dasharray="5 4" />`);
-          svgParts.push(`<line x1="${toX(q.pD.x)}" y1="${toY(q.pD.y)}" x2="${toX(q.pA.x)}" y2="${toY(q.pA.y)}" stroke="#059669" stroke-width="3" stroke-dasharray="5 4" />`);
+          svgParts.push(`<line x1="${toX(q.pC.x)}" y1="${toY(q.pC.y)}" x2="${toX(q.pD.x)}" y2="${toY(q.pD.y)}" stroke="#059669" stroke-width="3.2" stroke-dasharray="5 4" />`);
+          svgParts.push(`<line x1="${toX(q.pD.x)}" y1="${toY(q.pD.y)}" x2="${toX(q.pA.x)}" y2="${toY(q.pA.y)}" stroke="#059669" stroke-width="3.2" stroke-dasharray="5 4" />`);
           drawPt(q.pD, '#059669', 'left');
         } else {
           const dx = toX(q.pD.x), dy = toY(q.pD.y);
           svgParts.push(`<line x1="${toX(q.pC.x)}" y1="${toY(q.pC.y)}" x2="${dx}" y2="${dy}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4" />`);
           svgParts.push(`<line x1="${toX(q.pA.x)}" y1="${toY(q.pA.y)}" x2="${dx}" y2="${dy}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4" />`);
-          svgParts.push(`<circle cx="${dx}" cy="${dy}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />`);
-          const qAnchor = q.pD.x <= -4 ? 'start' : 'end';
-          const qOffsetX = q.pD.x <= -4 ? 10 : -10;
-          svgParts.push(`<text x="${dx + qOffsetX}" y="${dy + (q.pD.y < 0 ? 20 : -12)}" text-anchor="${qAnchor}" font-size="13.5" font-weight="900" fill="#d97706" class="svg-halo">D(?, ?)</text>`);
+          svgParts.push(`<circle cx="${dx}" cy="${dy}" r="6.8" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />`);
+          const qAnchor = q.pD.x <= -3 ? 'start' : 'end';
+          const qOffsetX = q.pD.x <= -3 ? 11 : -11;
+          svgParts.push(`<text x="${dx + qOffsetX}" y="${dy + (q.pD.y < 0 ? 22 : -13)}" text-anchor="${qAnchor}" font-size="14" font-weight="900" fill="#d97706" class="svg-halo">D(?, ?)</text>`);
         }
 
         drawPt(q.pA, '#0284c7', 'left');
@@ -2120,7 +2275,7 @@
         drawPt(q.pC, '#0284c7', 'right');
       } else if (q.type === 'l4_polygon') {
         const ptsStr = q.pts.map(p => `${toX(p.x)},${toY(p.y)}`).join(' ');
-        svgParts.push(`<polygon points="${ptsStr}" fill="rgba(2,132,199,0.12)" stroke="#0284c7" stroke-width="3" />`);
+        svgParts.push(`<polygon points="${ptsStr}" fill="rgba(2,132,199,0.12)" stroke="#0284c7" stroke-width="3.2" />`);
 
         for (let i = 0; i < q.pts.length; i++) {
           const p1 = q.pts[i];
@@ -2132,13 +2287,13 @@
           if (!showFullAnalysis) {
             const isSel = state.selectedPolyEdge === i;
             if (isSel) {
-              svgParts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" />`);
+              svgParts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f59e0b" stroke-width="6.5" stroke-linecap="round" />`);
             }
-            svgParts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="16" class="poly-edge-hit" onclick="selectPolygonEdge(${i})" />`);
+            svgParts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18" class="poly-edge-hit" onclick="selectPolygonEdge(${i})" />`);
           } else {
             const mx = (x1 + x2) / 2;
             const my = (y1 + y2) / 2;
-            svgParts.push(`<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a" class="svg-halo-sm">${edgeLen}</text>`);
+            svgParts.push(`<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a" class="svg-halo-sm">${edgeLen}</text>`);
           }
         }
 
@@ -2149,8 +2304,8 @@
 
         if (showFullAnalysis) {
           const bTopRight = { x: q.pts[3].x, y: q.pts[0].y };
-          svgParts.push(`<line x1="${toX(q.pts[1].x)}" y1="${toY(q.pts[1].y)}" x2="${toX(bTopRight.x)}" y2="${toY(bTopRight.y)}" stroke="#e11d48" stroke-width="3" class="animate-translate-line" />`);
-          svgParts.push(`<line x1="${toX(q.pts[3].x)}" y1="${toY(q.pts[3].y)}" x2="${toX(bTopRight.x)}" y2="${toY(bTopRight.y)}" stroke="#e11d48" stroke-width="3" class="animate-translate-line" />`);
+          svgParts.push(`<line x1="${toX(q.pts[1].x)}" y1="${toY(q.pts[1].y)}" x2="${toX(bTopRight.x)}" y2="${toY(bTopRight.y)}" stroke="#e11d48" stroke-width="3.2" class="animate-translate-line" />`);
+          svgParts.push(`<line x1="${toX(q.pts[3].x)}" y1="${toY(q.pts[3].y)}" x2="${toX(bTopRight.x)}" y2="${toY(bTopRight.y)}" stroke="#e11d48" stroke-width="3.2" class="animate-translate-line" />`);
         }
       }
 
